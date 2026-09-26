@@ -3,6 +3,8 @@ Version: 0.11.5
 Date: 2026-09-14
   Bugfixes:
     - Fixed a crash in the data-updates stage of sorting inserters to create upgrade chains.
+  Features:
+    - This mod now correctly makes 'valid' hierarchies of inserter upgrades, restricted to within the same item group, and ignoring inserters in other fast replaceable groups
   Other:
     - Corrected a mistake in the settings descriptions.
 ---------------------------------------------------------------------------------------------------
