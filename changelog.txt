@@ -6,7 +6,7 @@ Date: 2026-09-14
   Features:
     - This mod now correctly makes 'valid' hierarchies of inserter upgrades, restricted to within the same item group, and ignoring inserters in other fast replaceable groups.
   Compatibility:
-    - This mod now no longer affects inserters with a footprint bigger than 1×1, due to technical limitations.
+    - This mod now no longer affects inserters with a footprint bigger than 1×1, (due to technical limitations of current implementation.)
   Other:
     - Corrected a mistake in the settings descriptions.
 ---------------------------------------------------------------------------------------------------

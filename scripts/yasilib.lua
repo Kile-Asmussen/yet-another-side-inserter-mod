@@ -215,10 +215,6 @@ function yasilib.reset_inserter(inserter)
     yasilib.set_pickup_dropoff(inserter, inserter.direction, util.oppositedirection(inserter.direction), 2)
 end
 
-function yasilib.is_inserter(inserter)
-    return inserter and (inserter.type == 'inserter' or inserter.type == 'entity-ghost' and inserter.ghost_type == 'inserter')
-end
-
 ---@class LuaBoundingBox
 ---@field left_top data.MapPosition.struct
 ---@field right_bottom data.MapPosition.struct
@@ -230,13 +226,19 @@ end
 function yasilib.is_1x1(inserter)
     if not inserter then return false end
     local bb = inserter.bounding_box --[[@as LuaBoundingBox]]
-    return (bb.right_bottom.x - bb.left_top.x) < 1 and (bb.left_top.y - bb.right_bottom.y) < 1
+    local width = math.abs(bb.right_bottom.x - bb.left_top.x)
+    local height = math.abs(bb.right_bottom.y - bb.left_top.y)
+    return width < 1 and height < 1
+end
+
+function yasilib.is_inserter(inserter)
+    return inserter and (inserter.type == 'inserter' or inserter.type == 'entity-ghost' and inserter.ghost_type == 'inserter') and yasilib.is_1x1(inserter)
 end
 
 ---@param event CustomInputEvent
 function yasilib.locate_inserter(event)
     local player = game.get_player(event.player_index) --[[@as LuaPlayer]]
-    if yasilib.is_inserter(player.selected) and yasilib.is_1x1(player.selected) then return player.selected end
+    if yasilib.is_inserter(player.selected) then return player.selected end
 end
 
 setmetatable(yasilib, {
