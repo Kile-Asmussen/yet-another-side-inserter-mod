@@ -1,8 +1,10 @@
 ---------------------------------------------------------------------------------------------------
 Version: 0.11.5
 Date: 2026-09-14
+  Bugfixes:
+    - Fixed a crash in the data-updates stage of sorting inserters to create upgrade chains.
   Other:
-    - Fixed an error in settings descriptions.
+    - Corrected a mistake in the settings descriptions.
 ---------------------------------------------------------------------------------------------------
 Version: 0.11.4
 Date: 2026-09-14
