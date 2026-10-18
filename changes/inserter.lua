@@ -23,4 +23,4 @@ end
 
 data.raw.inserter['long-handed-inserter'].next_upgrade = 'fast-inserter'
 
-data.raw.technology['fast-inserter'].prerequisites = { 'automation', 'steel-processing' }
+data.raw.technology['fast-inserter'].prerequisites = { 'automation' }
