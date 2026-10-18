@@ -36,7 +36,8 @@ function clean() {
 }
 
 function uninstall() {
-    rm -rf ~/.factorio/mods/${NAME}_*
+    rm -rf ~/.factorio/mods/${NAME}_*.*.*
+    rm -rf ~/.factorio/mods/${NAME}
     exclude
 }
 
@@ -54,14 +55,14 @@ function install() {
 
 function link() {
     uninstall
-    mkdir -p ~/.factorio/mods/$NAME_VERSION/
-    for file in $(
+    mkdir -p ~/.factorio/mods/$NAME/
+    (
         git ls-files \
         | git check-attr --stdin export-ignore \
         | rg -e '^([^:]+):.*unspecified' -r "\$1"
-    ); do
-        mkdir -p $(dirname ~/.factorio/mods/$NAME_VERSION/$file)
-        ln ./$file ~/.factorio/mods/$NAME_VERSION/$file
+    ) | while read file; do
+        mkdir -p $(dirname "$HOME/.factorio/mods/$NAME/$file")
+        ln "./$file" "$HOME/.factorio/mods/$NAME/$file"
     done
     include
 }

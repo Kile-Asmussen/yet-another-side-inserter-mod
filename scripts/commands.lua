@@ -40,8 +40,6 @@ commands.add_command('yasi-fix-inserters', {'command.yasi-fix-inserters'}, funct
                     if inserter.valid then
                         if inserter.name == 'long-handed-inserter' then
                             yasilib.set_pickup_dropoff(inserter, nil, nil, 4)
-                        else
-                            yasilib.set_pickup_dropoff(inserter, nil, nil, 2)
                         end
                     end
                 end
