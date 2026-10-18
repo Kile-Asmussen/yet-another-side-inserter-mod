@@ -10,14 +10,13 @@ if not settings.startup['yasi-vanilla-recipes'].value then
 
     data.raw.recipe['long-handed-inserter'].ingredients = {
         { type = 'item', name = 'iron-plate', amount = 2 },
-        { type = 'item', name = 'iron-gear-wheel', amount = 2 },
-        { type = 'item', name = 'electronic-circuit', amount = 2 },
+        { type = 'item', name = 'iron-gear-wheel', amount = 1 },
+        { type = 'item', name = 'electronic-circuit', amount = 1 },
     }
 
     data.raw.recipe['fast-inserter'].ingredients = {
         { type = 'item', name = 'long-handed-inserter', amount = 1 },
-        { type = 'item', name = 'electronic-circuit', amount = 1 },
-        { type = 'item', name = 'steel-plate', amount = 1 },
+        { type = 'item', name = 'iron-gear-wheel', amount = 5 },
     }
 
 end 
