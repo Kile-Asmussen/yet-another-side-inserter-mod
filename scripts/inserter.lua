@@ -5,32 +5,39 @@ local yasilib = require 'scripts.yasilib'
 
 
 
-script.on_event('yasi-reset-inserter-arm', function(event)
-    -- yasilib.reset_inserter(yasilib.locate_inserter(event))
+script.on_event('yasi-reset-inserter-arm',
+---@param event EventData.CustomInputEvent
+function(event)
     local inserter = yasilib.locate_inserter(event)
     if not inserter then return end
     yasilib.set_pickup_dropoff(inserter, inserter.direction, util.oppositedirection(inserter.direction), 2)
 end)
 
-script.on_event('yasi-extend-inserter-arm', function(event)
+script.on_event('yasi-extend-inserter-arm',
+---@param event EventData.CustomInputEvent
+function(event)
     yasilib.adjust_inserter_extension(yasilib.locate_inserter(event), 1)
 end)
 
-script.on_event('yasi-retract-inserter-arm', function(event)
+script.on_event('yasi-retract-inserter-arm',
+---@param event EventData.CustomInputEvent
+function(event)
     local inserter = yasilib.locate_inserter(event)
     yasilib.adjust_inserter_extension(yasilib.locate_inserter(event), -1)
 end)
 
-script.on_event('yasi-rotate-inserter-pickup-sunwise', function(event)
-    ---@cast event CustomInputEvent
+script.on_event('yasi-rotate-inserter-pickup-sunwise',
+---@param event EventData.CustomInputEvent
+function(event)
     local player = game.get_player(event.player_index) --[[@as LuaPlayer]]
     local turn = defines.direction.northeast --[[@as defines.direction]]
     if not player.mod_settings['yasi-8-way-rotation'].value then turn = defines.direction.east end
     yasilib.rotate_inserter_pickup(yasilib.locate_inserter(event), turn)
 end)
 
-script.on_event('yasi-rotate-inserter-pickup-widdershins', function(event)
-    ---@cast event CustomInputEvent
+script.on_event('yasi-rotate-inserter-pickup-widdershins',
+---@param event EventData.CustomInputEvent
+function(event)
     local player = game.get_player(event.player_index) --[[@as LuaPlayer]]
     local turn = defines.direction.northwest --[[@as defines.direction]]
     if not player.mod_settings['yasi-8-way-rotation'].value then turn = defines.direction.west end
@@ -38,7 +45,7 @@ script.on_event('yasi-rotate-inserter-pickup-widdershins', function(event)
 end)
 
 script.on_event('yasi-toggle-paste-inserter-directions', function(event)
-    ---@cast event CustomInputEvent
+    ---@cast event EventData.CustomInputEvent
     local player = game.get_player(event.player_index) --[[@as LuaPlayer]]
 
     player.mod_settings['yasi-paste-inserter-directions'] = { value = not player.mod_settings['yasi-paste-inserter-directions'].value }
@@ -52,7 +59,16 @@ script.on_event('yasi-toggle-paste-inserter-directions', function(event)
     end
 end)
 
-script.on_event(defines.events.on_pre_entity_settings_pasted, function(event)
+---@param player_index uint32
+local function get_saved_directions_for_player(player_index)
+    storage.saved = storage.saved or {}
+    storage.saved[player_index] = storage.saved[player_index] or {}
+    return storage.saved[player_index]
+end
+
+script.on_event(defines.events.on_pre_entity_settings_pasted,
+---@param event EventData.on_pre_entity_settings_pasted
+function(event)
     local player = game.get_player(event.player_index) --[[@as LuaPlayer]]
     if player.mod_settings['yasi-paste-inserter-directions'].value then return end
 
@@ -65,15 +81,17 @@ script.on_event(defines.events.on_pre_entity_settings_pasted, function(event)
         yasilib.get_extension_level(event.destination),
     }
 
-    storage.saved = storage.saved or {}
-    storage.saved[event.player_index] = storage.saved[event.player_index] or {}
-    storage.saved[event.player_index][event.destination.unit_number] = saved
+    get_saved_directions_for_player(event.player_index)[event.destination.unit_number] = saved
 end)
 
-script.on_event(defines.events.on_entity_settings_pasted, function(event)
+script.on_event(defines.events.on_entity_settings_pasted,
+---@param event EventData.on_entity_settings_pasted
+function(event)
     if not yasilib.is_inserter(event.destination) then return end
 
     local player = game.get_player(event.player_index) --[[@as LuaPlayer]]
+    if not player then return end
+
     if player.mod_settings['yasi-paste-inserter-directions'].value then
         
         yasilib.adjust_inserter_extension(event.destination, 0)
@@ -87,19 +105,22 @@ script.on_event(defines.events.on_entity_settings_pasted, function(event)
 
     storage.saved = storage.saved or {}
     storage.saved[event.player_index] = storage.saved[event.player_index] or {}
-    local saved = storage.saved[event.player_index][event.destination.unit_number]
-    storage.saved[event.player_index][event.destination.unit_number] = nil
+    local saved = get_saved_directions_for_player(event.player_index)[event.destination.unit_number]
+    get_saved_directions_for_player(event.player_index)[event.destination.unit_number] = nil
 
     if saved then
         yasilib.set_pickup_dropoff(event.destination, table.unpack(saved))
     end
 end)
 
-script.on_event(defines.events.on_player_rotated_entity, function(event)
+script.on_event(defines.events.on_player_rotated_entity,
+---@param event EventData.on_player_rotated_entity
+function(event)
+    local inserter = event.entity
+
     local player = game.get_player(event.player_index) --[[@as LuaPlayer]]
     if not player.mod_settings['yasi-8-way-rotation'].value then return end
     
-    local inserter = event.entity
     if not yasilib.is_inserter(inserter) then return end
 
     if event.previous_mirroring ~= inserter.mirroring then return end
@@ -111,4 +132,3 @@ script.on_event(defines.events.on_player_rotated_entity, function(event)
     inserter.direction = event.previous_direction
     yasilib.rotate_inserter(inserter, turn)
 end)
-

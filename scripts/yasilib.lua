@@ -1,18 +1,6 @@
 
 local yasilib = {}
 
----@class CustomInputEvent: EventData
----@field player_index uint32
----@field input_name string
----@field cursor_position MapPosition
----@field cursor_direction defines.direction?
----@field cursor_display_location GuiLocation
----@field selected_prototype SelectedPrototypeData?
----@field element LuaGuiElement?
----@field in_gui boolean
----@field name defines.events
----@field tick MapTick
-
 local util = require 'util'
 local math2d = require 'math2d'
 
@@ -37,7 +25,6 @@ end
 function yasilib.dot_product(v1, v2)
     return v1.x * v2.x + v1.y * v2.y
 end
-
 
 ---@alias ExtensionLevel (1|2|3|4)
  
@@ -160,7 +147,14 @@ function yasilib.offset_from_direction_level(direction, level, distances)
     )
 end
 
+---@param inserter LuaEntity
+---@param pickup_direction defines.direction?
+---@param dropoff_direction defines.direction?
+---@param level ExtensionLevel?
 function yasilib.set_pickup_dropoff(inserter, pickup_direction, dropoff_direction, level)
+
+    if not inserter or not inserter.rotatable then return end
+
     if level == nil then
         level = yasilib.get_extension_level(inserter)
     end
@@ -182,19 +176,23 @@ function yasilib.set_pickup_dropoff(inserter, pickup_direction, dropoff_directio
     inserter.drop_position = math2d.position.add(inserter.position, dropoff)
 end
 
+---@param inserter LuaEntity
+---@param adjustment number
 function yasilib.adjust_inserter_extension(inserter, adjustment)
-    if not inserter then return end
+    if not inserter or not inserter.rotatable then return end
     local level = yasilib.get_extension_level(inserter)
     yasilib.set_pickup_dropoff(inserter, nil, nil, level + adjustment)
 end
 
+---@param inserter LuaEntity
+---@param turn defines.direction
 function yasilib.rotate_inserter_pickup(inserter, turn)
-    if not inserter then return end
+    if not inserter or not inserter.rotatable then return end
     local pickup = yasilib.add_direction(yasilib.get_pickup_direction(inserter), turn)
     yasilib.set_pickup_dropoff(inserter, pickup, nil, nil)
 end
 
-
+---@type table<defines.direction, boolean>
 yasilib.cardinals = {
     [defines.direction.north] = true,
     [defines.direction.east] = true,
@@ -202,16 +200,19 @@ yasilib.cardinals = {
     [defines.direction.west] = true,
 }
 
+---@param inserter LuaEntity
+---@param turn defines.direction
 function yasilib.rotate_inserter(inserter, turn)
-    if not inserter then return end
+    if not inserter or not inserter.rotatable then return end
     local pickup = yasilib.add_direction(yasilib.get_pickup_direction(inserter), turn)
     local dropoff = yasilib.add_direction(yasilib.get_dropoff_direction(inserter), turn)
     if yasilib.cardinals[dropoff] then inserter.direction = util.oppositedirection(dropoff) end
     yasilib.set_pickup_dropoff(inserter, pickup, dropoff, nil)
 end
 
+---@param inserter LuaEntity
 function yasilib.reset_inserter(inserter)
-    if not inserter then return end
+    if not inserter or not inserter.rotatable then return end
     yasilib.set_pickup_dropoff(inserter, inserter.direction, util.oppositedirection(inserter.direction), 2)
 end
 
