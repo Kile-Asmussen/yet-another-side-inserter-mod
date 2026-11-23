@@ -34,4 +34,14 @@ data:extend{{
     consuming = 'game-only',
     order = 'e',
     key_sequence = 'ALT + SHIFT + P'
+},{
+    type = 'custom-input',
+    name = 'yasi-rotate-inserter',
+    linked_game_control = 'rotate',
+    include_selected_prototype = true
+},{
+    type = 'custom-input',
+    name = 'yasi-reverse-rotate-inserter',
+    linked_game_control = 'reverse-rotate',
+    include_selected_prototype = true
 }}

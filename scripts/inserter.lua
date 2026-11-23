@@ -3,7 +3,16 @@ local util = require 'util'
 local math2d = require 'math2d'
 local yasilib = require 'scripts.yasilib'
 
+local manual_rotate = false
 
+script.on_event({'yasi-rotate-inserter', 'yasi-reverse-rotate-inserter'},
+---@param event EventData.CustomInputEvent
+function(event)
+    if not event.selected_prototype then return end
+    
+    game.print(serpent.line(event.selected_prototype))
+end
+)
 
 script.on_event('yasi-reset-inserter-arm',
 ---@param event EventData.CustomInputEvent
