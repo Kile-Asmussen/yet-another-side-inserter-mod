@@ -8,9 +8,25 @@ local manual_rotate = false
 script.on_event({'yasi-rotate-inserter', 'yasi-reverse-rotate-inserter'},
 ---@param event EventData.CustomInputEvent
 function(event)
+
+    manual_rotate = false
+
     if not event.selected_prototype then return end
+
+    ---@type LuaPlayer
+    local player
     
-    game.print(serpent.line(event.selected_prototype))
+    if event.selected_prototype.derived_type == 'inserter' then
+        player = game.players[event.player_index]
+        manual_rotate = player.is_cursor_empty()
+    elseif event.selected_prototype.derived_type == 'entity-ghost' then
+        player = game.players[event.player_index]
+
+        ---@diagnostic disable-next-line: need-check-nil
+        if player.selected.ghost_type == 'inserter' then
+            manual_rotate =  player.is_cursor_empty()
+        end
+    end
 end
 )
 
@@ -125,12 +141,17 @@ end)
 script.on_event(defines.events.on_player_rotated_entity,
 ---@param event EventData.on_player_rotated_entity
 function(event)
+    local is_manual = manual_rotate
+    manual_rotate = false
+    
     local inserter = event.entity
 
     local player = game.get_player(event.player_index) --[[@as LuaPlayer]]
     if not player.mod_settings['yasi-8-way-rotation'].value then return end
     
     if not yasilib.is_inserter(inserter) then return end
+
+    if not is_manual then return end
 
     if event.previous_mirroring ~= inserter.mirroring then return end
 

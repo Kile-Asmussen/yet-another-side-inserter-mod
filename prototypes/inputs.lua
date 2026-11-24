@@ -38,10 +38,12 @@ data:extend{{
     type = 'custom-input',
     name = 'yasi-rotate-inserter',
     linked_game_control = 'rotate',
-    include_selected_prototype = true
+    include_selected_prototype = true,
+    key_sequence = "",
 },{
     type = 'custom-input',
     name = 'yasi-reverse-rotate-inserter',
     linked_game_control = 'reverse-rotate',
-    include_selected_prototype = true
+    include_selected_prototype = true,
+    key_sequence = "",
 }}
