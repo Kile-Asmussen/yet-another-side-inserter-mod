@@ -4,6 +4,7 @@ local yasilib = {}
 local util = require 'util'
 local math2d = require 'math2d'
 
+---@diagnostic disable-next-line: undefined-field
 yasilib.number_of_directions = table_size(defines.direction)
 
 ---@param direction defines.direction
@@ -16,6 +17,7 @@ end
 ---@param direction defines.direction
 ---@return boolean
 function yasilib.is_orthogonal(direction)
+    ---@diagnostic disable-next-line: undefined-field
     return direction % defines.direction.east == 0
 end
 
@@ -27,7 +29,12 @@ function yasilib.dot_product(v1, v2)
 end
 
 ---@alias ExtensionLevel (1|2|3|4)
- 
+
+---@class InserterDistances
+---@field orthogonal {[ExtensionLevel]:number}
+---@field diagonal {[ExtensionLevel]:number}
+
+---@type InserterDistances
 yasilib.pickup_distances = {
     ---@type {[ExtensionLevel]:number}
     orthogonal = { 1, 1, 2, 2 },
@@ -35,6 +42,7 @@ yasilib.pickup_distances = {
     diagonal = { 1.1, 1.1, 2.2, 2.2 },
 }
 
+---@type InserterDistances
 yasilib.dropoff_distances = {
     ---@type {[ExtensionLevel]:number}
     orthogonal = { 0.7, 1.2, 1.7, 2.2 },
@@ -46,6 +54,7 @@ yasilib.dropoff_distances = {
 yasilib.normalised_direction_vectors = {}
 
 for _, dir in pairs{ 'north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest' } do
+    ---@diagnostic disable-next-line: undefined-field
     dir = defines.direction[dir] --[[@as any]]
     yasilib.normalised_direction_vectors[dir] = math2d.position.get_normalised(util.direction_vectors[dir]) --[[@as Vector.struct]]
 end
@@ -140,15 +149,19 @@ function yasilib.get_max_extension_level(inserter)
     end
 end
 
+---@param direction defines.direction
+---@param level ExtensionLevel
+---@param distances InserterDistances
+---@return MapPosition
 function yasilib.offset_from_direction_level(direction, level, distances)
     return
     math2d.position.add(
-        { x = 0.0001, y = 0.0001 },
+        { x = 1/128, y = 1/128 },
         math2d.position.multiply_scalar(
             yasilib.normalised_direction_vectors[direction],
             yasilib.is_orthogonal(direction) and distances.orthogonal[level] or distances.diagonal[level]
         )
-    )
+    ) --[[@as MapPosition]]
 end
 
 ---@param inserter LuaEntity
@@ -171,24 +184,25 @@ function yasilib.set_pickup_dropoff(inserter, pickup_direction, dropoff_directio
     
     level = util.clamp(level, 1, max_level)
 
-    pickup_direction = pickup_direction - pickup_direction % 2
+    pickup_direction = (pickup_direction - pickup_direction % 2) --[[@as defines.direction]]
     local pickup = yasilib.offset_from_direction_level(pickup_direction, level, yasilib.pickup_distances)
-    inserter.pickup_position = math2d.position.add(inserter.position, pickup)
+    inserter.pickup_position = math2d.position.add(inserter.position, pickup) --[[@as MapPosition]]
 
-    dropoff_direction = dropoff_direction - dropoff_direction % 2
+    dropoff_direction = (dropoff_direction - dropoff_direction % 2) --[[@as defines.direction]]
     local dropoff = yasilib.offset_from_direction_level(dropoff_direction, level, yasilib.dropoff_distances)
-    inserter.drop_position = math2d.position.add(inserter.position, dropoff)
+    inserter.drop_position = math2d.position.add(inserter.position, dropoff) --[[@as MapPosition]]
 end
 
----@param inserter LuaEntity
+---@param inserter LuaEntity?
 ---@param adjustment number
 function yasilib.adjust_inserter_extension(inserter, adjustment)
     if not inserter or not inserter.rotatable then return end
     local level = yasilib.get_extension_level(inserter)
-    yasilib.set_pickup_dropoff(inserter, nil, nil, level + adjustment)
+    level = (level + adjustment) --[[@as ExtensionLevel]]
+    yasilib.set_pickup_dropoff(inserter, nil, nil, level)
 end
 
----@param inserter LuaEntity
+---@param inserter LuaEntity?
 ---@param turn defines.direction
 function yasilib.rotate_inserter_pickup(inserter, turn)
     if not inserter or not inserter.rotatable then return end
@@ -198,9 +212,13 @@ end
 
 ---@type table<defines.direction, boolean>
 yasilib.cardinals = {
+    ---@diagnostic disable-next-line: undefined-field
     [defines.direction.north] = true,
+    ---@diagnostic disable-next-line: undefined-field
     [defines.direction.east] = true,
+    ---@diagnostic disable-next-line: undefined-field
     [defines.direction.south] = true,
+    ---@diagnostic disable-next-line: undefined-field
     [defines.direction.west] = true,
 }
 
@@ -240,7 +258,8 @@ function yasilib.is_inserter(inserter)
     return inserter and (inserter.type == 'inserter' or inserter.type == 'entity-ghost' and inserter.ghost_type == 'inserter') and yasilib.is_1x1(inserter)
 end
 
----@param event CustomInputEvent
+---@param event EventData.CustomInputEvent
+---@return LuaEntity?
 function yasilib.locate_inserter(event)
     local player = game.get_player(event.player_index) --[[@as LuaPlayer]]
     if yasilib.is_inserter(player.selected) then return player.selected end

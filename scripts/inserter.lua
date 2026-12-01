@@ -54,8 +54,10 @@ end)
 script.on_event('yasi-rotate-inserter-pickup-sunwise',
 ---@param event EventData.CustomInputEvent
 function(event)
-    local player = game.get_player(event.player_index) --[[@as LuaPlayer]]
+local player = game.get_player(event.player_index) --[[@as LuaPlayer]]
+    ---@diagnostic disable-next-line: undefined-field
     local turn = defines.direction.northeast --[[@as defines.direction]]
+    ---@diagnostic disable-next-line: undefined-field
     if not player.mod_settings['yasi-8-way-rotation'].value then turn = defines.direction.east end
     yasilib.rotate_inserter_pickup(yasilib.locate_inserter(event), turn)
 end)
@@ -64,7 +66,9 @@ script.on_event('yasi-rotate-inserter-pickup-widdershins',
 ---@param event EventData.CustomInputEvent
 function(event)
     local player = game.get_player(event.player_index) --[[@as LuaPlayer]]
+    ---@diagnostic disable-next-line: undefined-field
     local turn = defines.direction.northwest --[[@as defines.direction]]
+    ---@diagnostic disable-next-line: undefined-field
     if not player.mod_settings['yasi-8-way-rotation'].value then turn = defines.direction.west end
     yasilib.rotate_inserter_pickup(yasilib.locate_inserter(event), turn)
 end)
@@ -91,6 +95,7 @@ local function get_saved_directions_for_player(player_index)
     return storage.saved[player_index]
 end
 
+---@diagnostic disable-next-line: undefined-field
 script.on_event(defines.events.on_pre_entity_settings_pasted,
 ---@param event EventData.on_pre_entity_settings_pasted
 function(event)
@@ -109,6 +114,7 @@ function(event)
     get_saved_directions_for_player(event.player_index)[event.destination.unit_number] = saved
 end)
 
+---@diagnostic disable-next-line: undefined-field
 script.on_event(defines.events.on_entity_settings_pasted,
 ---@param event EventData.on_entity_settings_pasted
 function(event)
@@ -138,6 +144,7 @@ function(event)
     end
 end)
 
+---@diagnostic disable-next-line: undefined-field
 script.on_event(defines.events.on_player_rotated_entity,
 ---@param event EventData.on_player_rotated_entity
 function(event)
@@ -155,8 +162,11 @@ function(event)
 
     if event.previous_mirroring ~= inserter.mirroring then return end
 
+    ---@diagnostic disable-next-line: undefined-field
     local turn = defines.direction.northwest --[[@as defines.direction]]
+    ---@diagnostic disable-next-line: undefined-field
     if yasilib.add_direction(event.previous_direction, defines.direction.east) == inserter.direction then
+    ---@diagnostic disable-next-line: undefined-field
         turn = defines.direction.northeast
     end
     inserter.direction = event.previous_direction
