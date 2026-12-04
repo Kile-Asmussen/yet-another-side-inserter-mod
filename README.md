@@ -15,7 +15,7 @@ YASI is your future favorite not-so-definitive middle-of-the-road-power-level si
 
 ## Miscellaneous features:
 
-- **Steel = speed:** A few of the recipes have been changed, the long-handed inserter no longer requires an ordinary inserter to craft, but the fast inserter, now being considerably more powerful, requires a steel plate. (This can be turned off with a startup setting.)
+- **More gears = more fast:** A few of the recipes have been changed, the long-handed inserter no longer requires an ordinary inserter to craft, but the fast inserter, now being considerably more powerful, requires five gears. Recipe changes can be turned off with a setting.
 
 - **Running on fumes:** All electrical inserters now have a little "momentum" and will continue running for just a few rotations in the case of an electrical supply lapse &mdash; enough to perhaps save you from a power death spiral.
 
@@ -30,6 +30,27 @@ YASI is your future favorite not-so-definitive middle-of-the-road-power-level si
 ## N.B: Incompatibility
 
 YASI is **not** compatible with "big" inserter mods that provide large-footprint inserters. It only affects 1×1 footprint inserters and should not work at all for big inserters.
+
+## Known bugs:
+
+A pair of bulk inserters with hand size 12 at full extension at a 45⁰ angle, taking from a diagonally offset chest and depositing onto an express underground belt that covers 2 or more tiles will fail to compress the belt fully if the belt runs north-south. See below diagram.
+
+This likely happens doe to floating point nonsense. As much as it annoys me, I have absolutely no idea how to fix it. 
+
+It prevents unloading 4 compressed express belts from a 2×2 chest.
+
+```
+    C
+  ↙   ↘
+I → U ← I
+    ·
+    ·
+    U
+
+I: Bulk inserter
+C: Chest
+U: Express underground belt
+```
 
 ## Trivia:
 

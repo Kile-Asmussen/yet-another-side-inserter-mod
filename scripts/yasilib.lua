@@ -154,14 +154,10 @@ end
 ---@param distances InserterDistances
 ---@return MapPosition
 function yasilib.offset_from_direction_level(direction, level, distances)
-    return
-    math2d.position.add(
-        { x = 1/128, y = 1/128 },
-        math2d.position.multiply_scalar(
+    return math2d.position.multiply_scalar(
             yasilib.normalised_direction_vectors[direction],
             yasilib.is_orthogonal(direction) and distances.orthogonal[level] or distances.diagonal[level]
-        )
-    ) --[[@as MapPosition]]
+        ) --[[@as MapPosition]]
 end
 
 ---@param inserter LuaEntity

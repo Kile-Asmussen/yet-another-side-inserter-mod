@@ -3,6 +3,8 @@ Version: 0.11.7
 Date: 2026-11-23
   Bugfixes:
     - Fixed a strange behavior when pasting inserter ghosts over inserters.
+  Balancing:
+    - Changed recipe for fast inserter to 1 × long-handed inserter, 5 × iron gear wheel
 ---------------------------------------------------------------------------------------------------
 Version: 0.11.5
 Date: 2026-09-14
